@@ -516,3 +516,198 @@ html { scroll-padding-top: 82px; }
     transition: none;
   }
 }
+
+
+/* CSS3 polish layer: progressive enhancement over the established editorial system */
+@property --ambient-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 135deg;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+.portfolio-shell {
+  container-type: inline-size;
+  isolation: isolate;
+}
+.price-card { position: relative; }
+
+/* Ambient light uses only opacity and compositor-friendly transforms. */
+.prompt-hero::after,
+.workspace-section::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: clamp(280px, 42vw, 620px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: .32;
+  filter: blur(1px);
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
+}
+.prompt-hero::after {
+  right: -14%;
+  top: 8%;
+  background: conic-gradient(from var(--ambient-angle), rgba(0,113,227,.16), rgba(228,179,79,.1), transparent 42%, rgba(0,113,227,.08));
+  animation: ambient-drift 14s ease-in-out infinite alternate;
+}
+.workspace-section::after {
+  left: -16%;
+  bottom: -28%;
+  background: radial-gradient(circle, rgba(255,255,255,.38), rgba(0,113,227,.08) 38%, transparent 70%);
+  animation: ambient-breathe 11s ease-in-out infinite alternate;
+}
+.prompt-hero-content,
+.workspace-section > .page-width {
+  position: relative;
+  z-index: 1;
+}
+@keyframes ambient-drift {
+  from { --ambient-angle: 122deg; transform: translate3d(-2%, 1%, 0) scale(.96); opacity: .24; }
+  to { --ambient-angle: 208deg; transform: translate3d(3%, -2%, 0) scale(1.04); opacity: .38; }
+}
+@keyframes ambient-breathe {
+  from { transform: translate3d(-2%, 2%, 0) scale(.94); opacity: .2; }
+  to { transform: translate3d(3%, -3%, 0) scale(1.06); opacity: .34; }
+}
+
+/* More legible translucent materials where backdrop-filter is available. */
+@supports (backdrop-filter: blur(1px)) {
+  .portfolio-nav,
+  .node-card,
+  .scene-detail,
+  .live-browser,
+  .price-card,
+  .case-card,
+  .market-display,
+  .comparison-scroll {
+    backdrop-filter: saturate(145%) blur(18px);
+  }
+}
+
+/* Container queries let embedded project rows adapt to their available width. */
+.project-row,
+.pricing-grid,
+.offer-grid {
+  container-type: inline-size;
+}
+@container (max-width: 760px) {
+  .project-row {
+    grid-template-columns: 1fr;
+  }
+  .project-row-live {
+    margin-top: 28px;
+    padding: 23px 0 0;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+}
+@container (max-width: 560px) {
+  .pricing-grid-four,
+  .offer-grid {
+    grid-template-columns: 1fr;
+  }
+  .offer-grid article {
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .offer-grid article:last-child { border-bottom: 0; }
+}
+
+/* Restrained 3D depth on pointer devices; touch devices keep a flat, stable surface. */
+@media (hover: hover) and (pointer: fine) {
+  .case-card,
+  .price-card,
+  .check-card {
+    transform-style: preserve-3d;
+    perspective: 900px;
+  }
+  .case-card:hover {
+    transform: translateY(-4px) rotateX(.35deg) rotateY(-.35deg);
+  }
+  .price-card:hover,
+  .check-card:hover {
+    transform: translateY(-4px) rotateX(.25deg) rotateY(.25deg);
+  }
+  .case-card::before,
+  .price-card::before,
+  .check-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,.32), transparent 42%);
+    transition: opacity .3s var(--ease-out);
+  }
+  .case-card:hover::before,
+  .price-card:hover::before,
+  .check-card:hover::before { opacity: 1; }
+}
+
+/* Scroll-driven enhancement is additive; the JS reveal remains the fallback. */
+@supports (animation-timeline: view()) {
+  .case-card::after {
+    animation: case-orbit-drift linear both;
+    animation-timeline: view(block);
+    animation-range: entry 0% cover 42%;
+  }
+  @keyframes case-orbit-drift {
+    from { transform: translate3d(0, 18px, 0) rotate(-10deg); opacity: .06; }
+    to { transform: translate3d(-18px, -12px, 0) rotate(18deg); opacity: .22; }
+  }
+}
+
+/* Modern loading polish without introducing layout shift. */
+.browser-loading {
+  background: linear-gradient(110deg, var(--background) 28%, rgba(255,255,255,.88) 42%, var(--background) 56%);
+  background-size: 220% 100%;
+  animation: loading-sheen 1.6s linear infinite;
+}
+@keyframes loading-sheen {
+  to { background-position: -220% 0; }
+}
+
+/* Safe touch feedback and keyboard-visible depth. */
+@media (hover: none), (pointer: coarse) {
+  .case-card:active,
+  .price-card:active,
+  .check-card:active,
+  .category-items a:active,
+  .offer-grid a:active {
+    transform: scale(.985);
+    transition-duration: .12s;
+  }
+}
+:where(.case-card, .price-card, .check-card, .node-card, .live-browser):focus-within {
+  border-color: color-mix(in srgb, var(--accent) 55%, white);
+  box-shadow: 0 18px 38px rgba(0,113,227,.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prompt-hero::after,
+  .workspace-section::after,
+  .browser-loading {
+    animation: none;
+  }
+  .case-card,
+  .price-card,
+  .check-card {
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .price-card,
+  .case-card,
+  .market-display,
+  .comparison-scroll {
+    background: var(--background);
+    backdrop-filter: none;
+  }
+}
